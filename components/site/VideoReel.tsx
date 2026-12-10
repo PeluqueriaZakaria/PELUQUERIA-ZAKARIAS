@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/asset";
 
-const VIDEOS = ["01", "02", "03", "04", "05", "06", "07"];
+const VIDEOS = ["03", "04", "01", "05", "06", "07", "02"];
 
 export function VideoReel() {
   const ref = useRef<HTMLUListElement>(null);
