@@ -9,10 +9,10 @@ export function Header() {
           {site.short}
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-7 text-sm font-medium md:flex">
-          <Link href="/#servicios" className="hover:text-accent">Servicios</Link>
-          <Link href="/#trabajos" className="hover:text-accent">Trabajos</Link>
-          <Link href="/#horario" className="hover:text-accent">Horario</Link>
-          <Link href="/#ubicacion" className="hover:text-accent">Ubicación</Link>
+          <Link href="/servicios" className="hover:text-accent">Servicios</Link>
+          <Link href="/trabajos" className="hover:text-accent">Trabajos</Link>
+          <Link href="/horario" className="hover:text-accent">Horario y ubicación</Link>
+          <Link href="/mis-citas" className="hover:text-accent">Mis citas</Link>
         </nav>
         <Link href="/reservar" className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover">
           Reservar

@@ -117,3 +117,39 @@ export async function cancelBooking(input: { code: string; token: string }): Pro
   if (error) return { ok: false, error: friendly(error.message) };
   return { ok: true, data: undefined };
 }
+
+export type Account = {
+  first_name: string;
+  last_name: string | null;
+  phone: string;
+  stamps: number;
+  total_visits: number;
+  rewards: { name: string; description: string | null; visits_required: number }[];
+  appointments: { code: string; status: Booking["status"]; starts_at: string; price_cents: number; service: string; employee: string; can_cancel: boolean }[];
+  cancel_limit_hours: number;
+};
+
+export async function customerLogin(name: string, phone: string): Promise<ActionResult<string>> {
+  const db = publicClient();
+  if (!db) return { ok: false, error: NOT_CONFIGURED };
+  const { data, error } = await db.rpc("customer_login", { p_name: name, p_phone: phone });
+  if (error || !data) return { ok: false, error: "No hemos podido comprobar tus datos. Inténtalo de nuevo." };
+  if (data.error === "TOO_MANY_ATTEMPTS") return { ok: false, error: "Demasiados intentos. Espera 15 minutos y vuelve a probar." };
+  if (data.error || !data.token) return { ok: false, error: "El nombre y el teléfono no coinciden con ninguna reserva. Escríbelos igual que al reservar." };
+  return { ok: true, data: data.token as string };
+}
+
+export async function getMyAccount(token: string): Promise<Account | null> {
+  const db = publicClient();
+  if (!db) return null;
+  const { data } = await db.rpc("get_my_account", { p_token: token });
+  return (data as Account | null) ?? null;
+}
+
+export async function cancelMyBooking(token: string, code: string): Promise<ActionResult> {
+  const db = publicClient();
+  if (!db) return { ok: false, error: NOT_CONFIGURED };
+  const { error } = await db.rpc("cancel_my_booking", { p_token: token, p_code: code });
+  if (error) return { ok: false, error: friendly(error.message) };
+  return { ok: true, data: undefined };
+}

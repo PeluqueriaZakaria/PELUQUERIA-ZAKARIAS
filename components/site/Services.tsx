@@ -12,9 +12,9 @@ export function Services() {
 
   if (state.status === "loading") {
     return (
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Cargando servicios">
+      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-busy="true" aria-label="Cargando servicios">
         {Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="h-72 animate-pulse rounded bg-surface" />
+          <li key={i} className="aspect-[4/5] animate-pulse rounded-xl bg-surface" />
         ))}
       </ul>
     );
@@ -23,7 +23,7 @@ export function Services() {
   const services = state.status === "ready" ? (state.catalog?.services ?? []) : [];
   if (services.length === 0) {
     return (
-      <p className="rounded border border-line bg-card p-6 text-muted">
+      <p className="rounded-xl border border-line bg-card p-6 text-muted">
         La lista de servicios no está disponible ahora mismo. Llámanos al{" "}
         <a className="underline underline-offset-4" href={`tel:${site.phoneE164}`}>{site.phoneDisplay}</a>.
       </p>
@@ -31,23 +31,21 @@ export function Services() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s) => (
-        <li key={s.id} className="rise">
-          <Link href={`/reservar?servicio=${s.slug}`} className="group flex h-full flex-col overflow-hidden rounded border border-line bg-card transition-colors hover:border-fg">
-            {s.image_url && (
-              <div className="relative aspect-[4/3] bg-surface">
-                <Image src={asset(s.image_url)} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover object-[50%_30%]" />
-              </div>
-            )}
-            <div className="flex flex-1 flex-col gap-1 p-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <h3 className="text-lg font-semibold">{s.name}</h3>
-                <span className="text-lg font-semibold">{euros(s.price_cents)}</span>
-              </div>
-              {s.description && <p className="text-sm text-muted">{s.description}</p>}
-              <span className="mt-3 text-sm font-semibold text-accent underline-offset-4 group-hover:underline">Reservar</span>
-            </div>
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      {services.map((s, i) => (
+        <li key={s.id} className="rise" style={{ animationDelay: `${i * 60}ms` }}>
+          <Link href={`/reservar?servicio=${s.slug}`} className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-xl bg-ink text-white">
+            {s.image_url && <Image src={asset(s.image_url)} alt="" fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-105" />}
+            <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" aria-hidden="true" />
+            <span className="absolute right-3 top-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-ink">{euros(s.price_cents)}</span>
+            <span className="relative space-y-1 p-3.5 sm:p-5">
+              <span className="block text-lg font-semibold leading-tight sm:text-xl">{s.name}</span>
+              <span className="hidden text-sm text-white/75 sm:block">{s.description}</span>
+              <span className="inline-flex items-center gap-1 text-sm font-semibold text-white/90">
+                Reservar
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="transition-transform group-hover:translate-x-1"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </span>
           </Link>
         </li>
       ))}

@@ -7,7 +7,7 @@ import { CancelButton } from "@/components/booking/CancelButton";
 import { getBooking } from "@/lib/booking/api";
 import { euros, longDate, timeOf } from "@/lib/format";
 import { site } from "@/lib/site";
-import { btnGhost } from "@/lib/ui";
+import { btnGhost, btnPrimary } from "@/lib/ui";
 import type { Booking } from "@/types";
 
 const STATUS: Record<Booking["status"], string> = {
@@ -47,9 +47,21 @@ export function BookingDetail() {
   return (
     <div className="rise space-y-6">
       <div className="space-y-3">
-        <p className={`inline-flex rounded px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${cancelled ? "bg-surface text-muted" : "bg-soft text-accent"}`}>{STATUS[booking.status]}</p>
-        <h1 className="text-4xl font-medium tracking-tight">{cancelled ? "Cita cancelada" : `Todo listo, ${booking.first_name}`}</h1>
-        {!cancelled && <p className="text-lg text-muted">Guarda esta página: desde aquí puedes consultar o cancelar tu cita.</p>}
+        {booking.status === "confirmed" || booking.status === "pending" ? (
+          <div className="flex justify-center py-2">
+            <svg className="tick" width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Reserva confirmada">
+              <circle className="tick-ring" cx="56" cy="56" r="52" />
+              <circle className="tick-disc" cx="56" cy="56" r="44" />
+              <path className="tick-mark" d="M36 58l14 14 27-30" />
+            </svg>
+          </div>
+        ) : (
+          <p className="inline-flex rounded bg-surface px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted">{STATUS[booking.status]}</p>
+        )}
+        <h1 className={`text-4xl font-medium tracking-tight ${cancelled ? "" : "text-center"}`}>
+          {cancelled ? "Cita cancelada" : booking.status === "pending" ? `Reserva recibida, ${booking.first_name}` : booking.status === "confirmed" ? "¡Tu reserva está confirmada!" : `Cita de ${booking.first_name}`}
+        </h1>
+        {!cancelled && <p className="text-center text-lg text-muted">Te esperamos, {booking.first_name}. Puedes verla o cancelarla cuando quieras en «Mis citas» con tu nombre y tu teléfono.</p>}
       </div>
 
       <dl className="divide-y divide-line rounded border border-line bg-card px-4">
@@ -64,6 +76,7 @@ export function BookingDetail() {
 
       {!cancelled && (
         <div className="flex flex-col gap-3">
+          <Link href="/mis-citas" className={btnPrimary}>Ver mis citas</Link>
           <a href={site.maps} target="_blank" rel="noopener noreferrer" className={btnGhost}>Cómo llegar</a>
           {booking.can_cancel ? (
             <CancelButton code={booking.code} token={token} onDone={load} />

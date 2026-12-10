@@ -1,118 +1,91 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
-import { Gallery } from "@/components/site/Gallery";
 import { Header } from "@/components/site/Header";
-import { MapEmbed } from "@/components/site/MapEmbed";
-import { Hours } from "@/components/site/Hours";
+import { Logo3D } from "@/components/site/Logo3D";
+import { MobileNav } from "@/components/site/MobileNav";
+import { OpenBadge } from "@/components/site/OpenBadge";
+import { Reveal } from "@/components/site/Reveal";
 import { Services } from "@/components/site/Services";
+import { VideoReel } from "@/components/site/VideoReel";
 import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
-import { btnGhost, btnPrimary, eyebrow, h2 } from "@/lib/ui";
+import { h2 } from "@/lib/ui";
+
+const TICKER = ["Degradados", "Corte a tijera", "Barba", "Diseños a navaja", "Fade niños", "Jubilados", "Abierto los 7 días"];
+const eyebrowLight = "text-xs font-medium uppercase tracking-[0.18em] text-muted";
+const btnWhite = "inline-flex min-h-14 items-center justify-center rounded-full bg-white px-8 text-base font-bold text-ink transition-transform hover:scale-[1.03] active:scale-[0.98]";
+const btnGlass = "inline-flex min-h-14 items-center justify-center rounded-full border border-white/50 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/20";
 
 export default function Home() {
   return (
     <>
       <Header />
-      <main>
-        <section className="mx-auto grid max-w-6xl gap-8 px-5 pb-14 pt-8 md:grid-cols-2 md:items-center md:gap-14 md:py-20">
-          <div className="rise space-y-6 md:order-1">
-            <p className={eyebrow}>Peluquería · Arganda del Rey</p>
-            <h1 className="text-[2.5rem] font-medium leading-[1.04] tracking-tight sm:text-6xl">
+      <main className="pb-16 md:pb-0">
+        <section className="relative isolate flex min-h-[88dvh] flex-col justify-end overflow-hidden bg-ink text-white">
+          <Image src={asset("/media/fachada.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill priority sizes="100vw" className="hero-bg -z-20 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-accent/75 to-ink/30" aria-hidden="true" />
+          <div className="rise mx-auto w-full max-w-6xl space-y-6 px-5 pb-12 pt-28 md:pb-20">
+            <Logo3D />
+            <OpenBadge />
+            <h1 className="max-w-2xl text-[2.75rem] font-medium leading-[1.02] tracking-tight sm:text-7xl">
               Buen corte,
               <br />
-              sin complicaciones.
+              sin esperas.
             </h1>
-            <p className="max-w-md text-lg text-muted">Elige servicio, día y hora. Reservas en menos de un minuto y sin crear cuenta.</p>
+            <p className="max-w-md text-lg text-white/80">Elige servicio, día y hora. Reservas en menos de un minuto.</p>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/reservar" className={btnPrimary}>Reservar cita</Link>
-              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className={btnGhost}>WhatsApp</a>
-            </div>
-          </div>
-          <div className="relative aspect-[4/5] overflow-hidden rounded bg-surface">
-            <Image src={asset("/media/trabajos/corte-06.jpg")} alt="Cliente con degradado recién hecho en la peluquería" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-          </div>
-        </section>
-
-        <section className="border-y border-line bg-card">
-          <div className="mx-auto grid max-w-6xl gap-6 px-5 py-14 md:grid-cols-[1fr_2fr] md:gap-14">
-            <h2 className={h2}>El local</h2>
-            <div className="space-y-4 text-lg text-muted">
-              <p>
-                {site.name} está en {site.street}, en Arganda del Rey. Aquí te atiende Zakarias: degradados, cortes a tijera, barba y diseños a navaja, para adultos, niños y jubilados.
-              </p>
-              <p>Abrimos todos los días, también el domingo por la mañana.</p>
+              <Link href="/reservar" className={btnWhite}>Reservar cita</Link>
+              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className={btnGlass}>WhatsApp</a>
             </div>
           </div>
         </section>
 
-        <section id="servicios" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 px-5 py-16">
-          <div className="space-y-2">
-            <p className={eyebrow}>Servicios</p>
-            <h2 className={h2}>Servicios y precios</h2>
+        <div className="overflow-hidden bg-accent py-3.5 text-on-accent" aria-hidden="true">
+          <div className="marquee flex w-max gap-10 whitespace-nowrap text-sm font-semibold uppercase tracking-[0.2em]">
+            {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, i) => (
+              <span key={i} className="flex items-center gap-10">
+                {t}
+                <span className="size-1.5 rounded-full bg-on-accent/60" />
+              </span>
+            ))}
           </div>
+        </div>
+
+        <section className="mx-auto max-w-6xl space-y-8 px-5 py-16 md:py-24">
+          <Reveal className="flex items-end justify-between gap-4">
+            <div className="space-y-2">
+              <p className={eyebrowLight}>Servicios</p>
+              <h2 className={h2}>Elige el tuyo</h2>
+            </div>
+            <Link href="/servicios" className="text-sm font-semibold underline underline-offset-4">Ver todos</Link>
+          </Reveal>
           <Services />
         </section>
 
-        <section id="trabajos" className="scroll-mt-20 border-y border-line bg-card">
-          <div className="mx-auto max-w-6xl space-y-8 px-5 py-16">
-            <div className="space-y-2">
-              <p className={eyebrow}>Trabajos</p>
-              <h2 className={h2}>Hecho en el local</h2>
-            </div>
-            <Gallery />
+        <section className="overflow-hidden bg-ink py-16 text-white md:py-24">
+          <div className="mx-auto max-w-6xl space-y-8 px-5">
+            <Reveal className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">En vídeo</p>
+              <h2 className={h2}>Recién salidos del sillón</h2>
+            </Reveal>
+            <VideoReel />
+            <Link href="/trabajos" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-semibold hover:bg-white/10">Ver todos los trabajos</Link>
           </div>
         </section>
 
-        <section id="horario" className="mx-auto grid max-w-6xl scroll-mt-20 gap-10 px-5 py-16 md:grid-cols-2">
-          <div className="space-y-6">
-            <div className="space-y-2">
-              <p className={eyebrow}>Horario</p>
-              <h2 className={h2}>Cuándo abrimos</h2>
+        <section className="bg-accent text-on-accent">
+          <Reveal className="mx-auto max-w-6xl px-5 py-20 text-center md:py-28">
+            <h2 className="mx-auto max-w-xl text-5xl font-medium tracking-tight sm:text-6xl">¿Te apuntamos?</h2>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href="/reservar" className={btnWhite}>Reservar cita</Link>
+              <Link href="/mis-citas" className={btnGlass}>Ver mis citas</Link>
             </div>
-            <Hours />
-          </div>
-          <div id="ubicacion" className="scroll-mt-20 space-y-6">
-            <div className="space-y-2">
-              <p className={eyebrow}>Ubicación</p>
-              <h2 className={h2}>Dónde estamos</h2>
-            </div>
-            <p className="text-lg">
-              {site.street}
-              <br />
-              <span className="text-muted">{site.city}</span>
-            </p>
-            <MapEmbed />
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <a href={site.maps} target="_blank" rel="noopener noreferrer" className={btnGhost}>Cómo llegar</a>
-              <a href={`tel:${site.phoneE164}`} className={btnGhost}>Llamar</a>
-            </div>
-          </div>
-        </section>
-
-        <section className="border-t border-line bg-card">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 md:grid-cols-2 md:items-center">
-            <div className="relative aspect-[4/3] overflow-hidden rounded bg-surface">
-              <Image src={asset("/media/fachada.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-            </div>
-            <div className="space-y-5">
-              <p className={eyebrow}>Opiniones</p>
-              <h2 className={h2}>Lo que dicen los clientes</h2>
-              <p className="text-lg text-muted">Las opiniones están en nuestra ficha de Google Maps, sin filtros. Léelas o deja la tuya después de tu corte.</p>
-              <a href={site.maps} target="_blank" rel="noopener noreferrer" className={btnGhost}>Ver opiniones en Google</a>
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-          <h2 className="mx-auto max-w-xl text-4xl font-medium tracking-tight sm:text-5xl">¿Te apuntamos?</h2>
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/reservar" className={btnPrimary}>Reservar cita</Link>
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className={btnGhost}>Escribir por WhatsApp</a>
-          </div>
+          </Reveal>
         </section>
       </main>
       <Footer />
+      <MobileNav />
     </>
   );
 }

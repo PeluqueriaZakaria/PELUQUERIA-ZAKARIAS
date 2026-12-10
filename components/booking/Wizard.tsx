@@ -136,7 +136,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
                 >
                   {s.image_url && (
                     <span className="relative size-14 shrink-0 overflow-hidden rounded bg-surface">
-                      <Image src={asset(s.image_url)} alt="" fill sizes="56px" className="object-cover object-[50%_30%]" />
+                      <Image src={asset(s.image_url)} alt="" fill sizes="56px" className="object-cover object-[50%_12%]" />
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
@@ -206,23 +206,13 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
             noValidate
             id="datos"
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor="firstName" className={label}>Nombre</label>
-                <input id="firstName" autoComplete="given-name" required maxLength={60} className={input} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="lastName" className={label}>Apellidos <span className="font-normal text-muted">(opcional)</span></label>
-                <input id="lastName" autoComplete="family-name" maxLength={80} className={input} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
-              </div>
+            <div className="space-y-1.5">
+              <label htmlFor="firstName" className={label}>Nombre</label>
+              <input id="firstName" autoComplete="name" required maxLength={60} className={input} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="phone" className={label}>Teléfono</label>
               <input id="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="600 123 456" className={input} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </div>
-            <div className="space-y-1.5">
-              <label htmlFor="email" className={label}>Email <span className="font-normal text-muted">(opcional)</span></label>
-              <input id="email" type="email" autoComplete="email" className={input} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="notes" className={label}>Observaciones <span className="font-normal text-muted">(opcional)</span></label>
@@ -248,7 +238,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
             <Row k="Fecha" v={longDate(slot)} />
             <Row k="Hora" v={timeOf(slot)} />
             <Row k="Profesional" v={employee.name} />
-            <Row k="A nombre de" v={`${form.firstName} ${form.lastName}`.trim()} />
+            <Row k="A nombre de" v={form.firstName.trim()} />
             <Row k="Teléfono" v={form.phone} />
             <div className="flex items-baseline justify-between gap-4 py-3.5">
               <dt className="text-sm text-muted">Total · se paga en el local</dt>
