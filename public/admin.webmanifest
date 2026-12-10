@@ -1,10 +1,10 @@
 {
-  "id": "./admin/",
+  "id": "./gestion-zk-8x4t2m/",
   "name": "Zakarias · Panel",
   "short_name": "Panel Zakarias",
   "description": "Agenda, clientes y caja de Peluquería Zakarias.",
   "lang": "es",
-  "start_url": "./admin/",
+  "start_url": "./gestion-zk-8x4t2m/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

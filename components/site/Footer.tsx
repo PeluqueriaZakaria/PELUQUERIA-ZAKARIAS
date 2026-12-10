@@ -14,7 +14,6 @@ export function Footer() {
           <p><a className="underline underline-offset-4" href={`tel:${site.phoneE164}`}>{site.phoneDisplay}</a></p>
           <p><a className="underline underline-offset-4" href={site.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></p>
           <p><Link className="underline underline-offset-4" href="/horario">Horario y ubicación</Link></p>
-          <p><Link className="underline underline-offset-4" href="/admin">Acceso del negocio</Link></p>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold">Legal</p>

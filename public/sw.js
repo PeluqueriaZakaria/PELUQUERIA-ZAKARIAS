@@ -14,7 +14,7 @@ self.addEventListener("push", (event) => {
       icon: new URL("icons/icon-192.png", self.registration.scope).href,
       badge: new URL("icons/icon-192.png", self.registration.scope).href,
       tag: data.tag,
-      data: { url: new URL("admin/", self.registration.scope).href },
+      data: { url: new URL("gestion-zk-8x4t2m/", self.registration.scope).href },
     }),
   );
 });
