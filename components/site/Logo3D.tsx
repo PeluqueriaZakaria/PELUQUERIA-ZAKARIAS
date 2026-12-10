@@ -26,7 +26,7 @@ export function Logo3D() {
   }, []);
 
   return (
-    <div className="w-64 [perspective:900px] sm:w-80 md:w-96">
+    <div className="mx-auto w-72 [perspective:900px] sm:w-96 md:w-[28rem]">
       <div ref={ref} className="logo-3d will-change-transform">
         <Image src={asset("/media/logo.png")} alt="Barber Shop Zakaria" width={1000} height={699} priority className="h-auto w-full drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]" />
       </div>
