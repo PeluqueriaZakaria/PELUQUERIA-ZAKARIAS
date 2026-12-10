@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Servicios y precios" };
 export default function ServiciosPage() {
   return (
     <Shell>
-      <PageHead eyebrow="Servicios" title="Servicios y precios" lead="Toca un servicio para reservarlo. El precio se paga en el local." />
+      <PageHead title="services.title" lead="services.lead" />
       <section className="mx-auto max-w-6xl px-5 py-12 md:py-20">
         <Services />
       </section>

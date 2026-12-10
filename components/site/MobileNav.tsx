@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "@/components/i18n/I18n";
 
 const ICONS = {
   home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
@@ -22,24 +23,25 @@ function Icon({ d }: { d: string }) {
 
 export function MobileNav() {
   const path = usePathname();
+  const { t } = useI18n();
   const item = (active: boolean) => `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-bold text-accent" : "font-medium text-muted"}`;
   return (
     <>
       {!path.startsWith("/horario") && (
-        <Link href="/horario" aria-label="Horario y ubicación" className="press fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex size-12 items-center justify-center rounded-full bg-ink text-white shadow-lg shadow-ink/30 md:hidden">
+        <Link href="/horario" aria-label={t("nav.hours")} className="press fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] end-3 z-40 flex size-12 items-center justify-center rounded-full bg-ink text-white shadow-lg shadow-ink/30 md:hidden">
           <Icon d={ICONS.pin} />
         </Link>
       )}
-    <nav aria-label="Navegación" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label={t("nav.home")} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="grid grid-cols-5 items-end">
-        <Link href="/" className={item(path === "/")} aria-current={path === "/" ? "page" : undefined}><Icon d={ICONS.home} />Inicio</Link>
-        <Link href="/servicios" className={item(path.startsWith("/servicios"))} aria-current={path.startsWith("/servicios") ? "page" : undefined}><Icon d={ICONS.list} />Servicios</Link>
+        <Link href="/" className={item(path === "/")} aria-current={path === "/" ? "page" : undefined}><Icon d={ICONS.home} />{t("nav.home")}</Link>
+        <Link href="/servicios" className={item(path.startsWith("/servicios"))} aria-current={path.startsWith("/servicios") ? "page" : undefined}><Icon d={ICONS.list} />{t("nav.services")}</Link>
         <Link href="/reservar" className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold text-accent">
           <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-lg shadow-accent/30"><Icon d={ICONS.book} /></span>
-          Reservar
+          {t("nav.book")}
         </Link>
-        <Link href="/trabajos" className={item(path.startsWith("/trabajos"))} aria-current={path.startsWith("/trabajos") ? "page" : undefined}><Icon d={ICONS.play} />Trabajos</Link>
-        <Link href="/mis-citas" className={item(path.startsWith("/mis-citas"))} aria-current={path.startsWith("/mis-citas") ? "page" : undefined}><Icon d={ICONS.user} />Mis citas</Link>
+        <Link href="/trabajos" className={item(path.startsWith("/trabajos"))} aria-current={path.startsWith("/trabajos") ? "page" : undefined}><Icon d={ICONS.play} />{t("nav.work")}</Link>
+        <Link href="/mis-citas" className={item(path.startsWith("/mis-citas"))} aria-current={path.startsWith("/mis-citas") ? "page" : undefined}><Icon d={ICONS.user} />{t("nav.account")}</Link>
       </div>
     </nav>
     </>

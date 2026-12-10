@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { I18nProvider } from "@/components/i18n/I18n";
 import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -19,7 +20,9 @@ export const viewport: Viewport = { themeColor: "#0f1513", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        <I18nProvider>{children}</I18nProvider>
+      </body>
     </html>
   );
 }

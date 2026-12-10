@@ -8,7 +8,7 @@ import { hhmm, longDate } from "@/lib/format";
 import { WEEKDAYS } from "@/lib/site";
 import { authClient } from "@/lib/supabase/auth";
 
-type Cfg = { booking_enabled: boolean; auto_confirm: boolean; slot_interval_min: number; min_notice_min: number; max_advance_days: number; cancel_limit_hours: number; reminder_hours_before: number; stamps_per_visit: number };
+type Cfg = { booking_enabled: boolean; auto_confirm: boolean; slot_interval_min: number; min_notice_min: number; max_advance_days: number; cancel_limit_hours: number; reminder_hours_before: number; stamps_per_visit: number; max_no_shows: number };
 type Svc = { id: string; name: string; description: string | null; price_cents: number; duration_min: number; active: boolean; sort_order: number };
 type Range = { id: string; weekday: number; opens: string; closes: string };
 type Block = { id: string; starts_on: string; ends_on: string; reason: string | null };
@@ -21,6 +21,7 @@ const NUMS: [keyof Cfg, string][] = [
   ["cancel_limit_hours", "Cancelar hasta (h antes)"],
   ["reminder_hours_before", "Recordatorio (h antes)"],
   ["stamps_per_visit", "Sellos por visita"],
+  ["max_no_shows", "Plantones antes de bloquear (0 = no bloquear)"],
 ];
 
 export function Settings({ email, onSignOut }: { email: string; onSignOut: () => void }) {

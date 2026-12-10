@@ -2,27 +2,14 @@ import { publicClient } from "@/lib/supabase/public";
 import { bookingSchema, manageSchema, slotsSchema, type BookingInput } from "@/lib/validation/booking";
 import type { ActionResult, Booking, Catalog } from "@/types";
 
-const NOT_CONFIGURED = "Las reservas online todavía no están conectadas. Llámanos o escríbenos por WhatsApp.";
+const NOT_CONFIGURED = "err.not_configured";
+const CODES = ["SLOT_UNAVAILABLE", "TOO_MANY_BOOKINGS", "SERVICE_UNAVAILABLE", "PRIVACY_REQUIRED", "INVALID_NAME", "INVALID_PHONE", "INVALID_EMAIL", "INVALID_NOTES", "NOT_FOUND", "NOT_CANCELLABLE", "TOO_LATE", "BLOCKED_NO_SHOWS"];
 
-const ERRORS: Record<string, string> = {
-  SLOT_UNAVAILABLE: "Esa hora se acaba de ocupar. Elige otra, por favor.",
-  TOO_MANY_BOOKINGS: "Ya tienes varias citas pendientes con este teléfono. Cancela una o llámanos.",
-  SERVICE_UNAVAILABLE: "Ese servicio ya no está disponible.",
-  PRIVACY_REQUIRED: "Tienes que aceptar la política de privacidad para reservar.",
-  INVALID_NAME: "Revisa el nombre.",
-  INVALID_PHONE: "Revisa el teléfono.",
-  INVALID_EMAIL: "Revisa el email.",
-  INVALID_NOTES: "Las observaciones son demasiado largas.",
-  NOT_FOUND: "No encontramos esa reserva.",
-  NOT_CANCELLABLE: "Esta cita ya no se puede cancelar.",
-  TOO_LATE: "Queda muy poco para la cita y ya no se puede cancelar online. Llámanos, por favor.",
-};
-
-export const SLOT_TAKEN = ERRORS.SLOT_UNAVAILABLE;
+export const SLOT_TAKEN = "err.SLOT_UNAVAILABLE";
 
 function friendly(message: string | undefined) {
-  const key = Object.keys(ERRORS).find((k) => message?.includes(k));
-  return key ? ERRORS[key] : "No hemos podido completar la operación. Inténtalo de nuevo en un momento.";
+  const code = CODES.find((k) => message?.includes(k));
+  return code ? `err.${code}` : "err.generic";
 }
 
 let catalogPromise: Promise<Catalog | null> | null = null;
@@ -63,7 +50,7 @@ async function fetchCatalog(): Promise<Catalog | null> {
 
 export async function getSlots(input: { serviceId: string; employeeId: string; day: string }): Promise<ActionResult<string[]>> {
   const parsed = slotsSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Fecha no válida." };
+  if (!parsed.success) return { ok: false, error: "err.data" };
   const db = publicClient();
   if (!db) return { ok: false, error: NOT_CONFIGURED };
 
@@ -72,13 +59,13 @@ export async function getSlots(input: { serviceId: string; employeeId: string; d
     p_employee_id: parsed.data.employeeId,
     p_day: parsed.data.day,
   });
-  if (error) return { ok: false, error: "No hemos podido cargar las horas. Inténtalo de nuevo." };
+  if (error) return { ok: false, error: "err.slots" };
   return { ok: true, data: (data as { slot: string }[]).map((r) => r.slot) };
 }
 
 export async function createBooking(input: BookingInput): Promise<ActionResult<{ code: string; token: string }>> {
   const parsed = bookingSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
+  if (!parsed.success) return { ok: false, error: "err.data" };
   const db = publicClient();
   if (!db) return { ok: false, error: NOT_CONFIGURED };
 
@@ -109,7 +96,7 @@ export async function getBooking(input: { code: string | null; token: string | n
 
 export async function cancelBooking(input: { code: string; token: string }): Promise<ActionResult> {
   const parsed = manageSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: ERRORS.NOT_FOUND };
+  if (!parsed.success) return { ok: false, error: "err.NOT_FOUND" };
   const db = publicClient();
   if (!db) return { ok: false, error: NOT_CONFIGURED };
 
@@ -127,7 +114,8 @@ export type Account = {
   stamps: number;
   total_visits: number;
   rewards: { name: string; description: string | null; visits_required: number }[];
-  appointments: { code: string; status: Booking["status"]; starts_at: string; price_cents: number; service: string; employee: string; can_cancel: boolean }[];
+  appointments: { code: string; status: Booking["status"]; starts_at: string; price_cents: number; service: string; employee: string; service_id: string; employee_id: string; can_cancel: boolean }[];
+  blocked?: boolean;
   cancel_limit_hours: number;
 };
 
@@ -135,9 +123,9 @@ export async function customerLogin(name: string, phone: string): Promise<Action
   const db = publicClient();
   if (!db) return { ok: false, error: NOT_CONFIGURED };
   const { data, error } = await db.rpc("customer_login", { p_name: name, p_phone: phone });
-  if (error || !data) return { ok: false, error: "No hemos podido comprobar tus datos. Inténtalo de nuevo." };
-  if (data.error === "TOO_MANY_ATTEMPTS") return { ok: false, error: "Demasiados intentos. Espera 15 minutos y vuelve a probar." };
-  if (data.error || !data.token) return { ok: false, error: "El nombre y el teléfono no coinciden con ninguna reserva. Escríbelos igual que al reservar." };
+  if (error || !data) return { ok: false, error: "err.login_fail" };
+  if (data.error === "TOO_MANY_ATTEMPTS") return { ok: false, error: "err.login_many" };
+  if (data.error || !data.token) return { ok: false, error: "err.login" };
   return { ok: true, data: data.token as string };
 }
 
@@ -152,6 +140,14 @@ export async function cancelMyBooking(token: string, code: string): Promise<Acti
   const db = publicClient();
   if (!db) return { ok: false, error: NOT_CONFIGURED };
   const { error } = await db.rpc("cancel_my_booking", { p_token: token, p_code: code });
+  if (error) return { ok: false, error: friendly(error.message) };
+  return { ok: true, data: undefined };
+}
+
+export async function rescheduleMyBooking(token: string, code: string, startsAt: string): Promise<ActionResult> {
+  const db = publicClient();
+  if (!db) return { ok: false, error: NOT_CONFIGURED };
+  const { error } = await db.rpc("reschedule_my_booking", { p_token: token, p_code: code, p_starts_at: startsAt });
   if (error) return { ok: false, error: friendly(error.message) };
   return { ok: true, data: undefined };
 }

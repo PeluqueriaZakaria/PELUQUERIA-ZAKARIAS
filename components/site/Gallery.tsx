@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/components/i18n/I18n";
 import { asset } from "@/lib/asset";
 
 const PHOTOS = [
@@ -16,6 +17,7 @@ const PHOTOS = [
 
 export function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (open === null) return;
@@ -56,8 +58,8 @@ export function Gallery() {
             <Image key={PHOTOS[open].src} src={asset(`/media/trabajos/${PHOTOS[open].src}`)} alt={PHOTOS[open].alt} fill sizes="100vw" className="step-in object-contain" />
           </div>
           <div className="grid grid-cols-2 gap-3 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
-            <button type="button" className="press min-h-12 rounded-full bg-white/10 font-semibold" onClick={() => setOpen((open + PHOTOS.length - 1) % PHOTOS.length)}>Anterior</button>
-            <button type="button" className="press min-h-12 rounded-full bg-white font-semibold text-ink" onClick={() => setOpen((open + 1) % PHOTOS.length)}>Siguiente</button>
+            <button type="button" className="press min-h-12 rounded-full bg-white/10 font-semibold" onClick={() => setOpen((open + PHOTOS.length - 1) % PHOTOS.length)}>{t("work.prev")}</button>
+            <button type="button" className="press min-h-12 rounded-full bg-white font-semibold text-ink" onClick={() => setOpen((open + 1) % PHOTOS.length)}>{t("work.next")}</button>
           </div>
         </div>
       )}

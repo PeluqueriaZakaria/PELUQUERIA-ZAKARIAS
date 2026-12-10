@@ -4,13 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
+import { useI18n } from "@/components/i18n/I18n";
 import { asset } from "@/lib/asset";
+import type { Key } from "@/lib/i18n/dict";
+import { svcDesc, svcName } from "@/lib/i18n/svc";
 import { createBooking, getSlots, SLOT_TAKEN } from "@/lib/booking/api";
 import { addDays, dayParts, euros, hourOf, isoWeekday, longDate, timeOf, todayInMadrid } from "@/lib/format";
 import { btnPrimary } from "@/lib/ui";
 import type { Catalog } from "@/types";
 
-const STEPS = ["Servicio", "Profesional", "Día y hora", "Tus datos", "Confirmar"] as const;
+const STEPS = ["book.s1", "book.s2", "book.s3", "book.s4", "book.s5"] as const;
 
 type Form = { firstName: string; lastName: string; phone: string; email: string; notes: string; privacy: boolean; marketing: boolean };
 
@@ -22,6 +25,7 @@ const label = "text-sm font-semibold";
 export function Wizard({ catalog }: { catalog: Catalog }) {
   const router = useRouter();
   const params = useSearchParams();
+  const { t } = useI18n();
   const { services, employees, hours, config } = catalog;
 
   const preset = services.find((s) => s.slug === params.get("servicio"))?.id ?? null;
@@ -83,33 +87,27 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
     });
   }
 
-  const formError = !form.firstName.trim()
-    ? "Escribe tu nombre."
-    : form.phone.replace(/\D/g, "").length < 9
-      ? "Escribe un teléfono válido."
-      : !form.privacy
-        ? "Acepta la política de privacidad para continuar."
-        : null;
+  const formError: Key | null = !form.firstName.trim() ? "book.e_name" : form.phone.replace(/\D/g, "").length < 9 ? "book.e_phone" : !form.privacy ? "book.e_privacy" : null;
 
   return (
     <div ref={top} className="mx-auto flex min-h-dvh max-w-xl scroll-mt-0 flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-card">
         <div className="flex items-center gap-2 px-3 py-2.5">
           {step === 1 ? (
-            <Link href="/" aria-label="Volver al inicio" className="flex size-11 items-center justify-center rounded-full hover:bg-surface">
+            <Link href="/" aria-label={t("cta.back_home")} className="flex size-11 items-center justify-center rounded-full hover:bg-surface">
               <Arrow />
             </Link>
           ) : (
-            <button type="button" onClick={() => go(step - 1)} aria-label="Paso anterior" className="flex size-11 items-center justify-center rounded-full hover:bg-surface">
+            <button type="button" onClick={() => go(step - 1)} aria-label={t("work.prev")} className="flex size-11 items-center justify-center rounded-full hover:bg-surface">
               <Arrow />
             </button>
           )}
-          <h1 className="flex-1 text-lg font-semibold">{STEPS[step - 1]}</h1>
-          <span className="pr-2 text-sm text-muted">
-            Paso {step} de {STEPS.length}
+          <h1 className="flex-1 text-lg font-semibold">{t(STEPS[step - 1])}</h1>
+          <span className="pe-2 text-sm text-muted">
+            {t("book.step", { n: step, total: STEPS.length })}
           </span>
         </div>
-        <div className="h-1 bg-surface" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step} aria-label="Progreso de la reserva">
+        <div className="h-1 bg-surface" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step} aria-label={t("book.step", { n: step, total: STEPS.length })}>
           <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${(step / STEPS.length) * 100}%` }} />
         </div>
       </header>
@@ -132,7 +130,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
                     go(2);
                   }}
                   aria-pressed={s.id === serviceId}
-                  className="flex w-full items-center gap-3 py-3 text-left"
+                  className="flex w-full items-center gap-3 py-3 text-start"
                 >
                   {s.image_url && (
                     <span className="relative size-14 shrink-0 overflow-hidden rounded bg-surface">
@@ -140,12 +138,12 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{s.name}</span>
-                    {s.description && <span className="block truncate text-sm text-muted">{s.description}</span>}
+                    <span className="block font-semibold">{svcName(t, s)}</span>
+                    <span className="block truncate text-sm text-muted">{svcDesc(t, s)}</span>
                   </span>
                   <span className="font-semibold">{euros(s.price_cents)}</span>
                   <span className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ${s.id === serviceId ? "bg-accent text-on-accent" : "border border-fg"}`}>
-                    {s.id === serviceId ? "Elegido" : "Elegir"}
+                    {s.id === serviceId ? t("book.chosen") : t("book.choose")}
                   </span>
                 </button>
               </li>
@@ -155,7 +153,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
 
         {step === 2 && (
           <div className="space-y-3">
-            {available.length === 0 && <p className="text-muted">Ahora mismo nadie ofrece este servicio. Elige otro.</p>}
+            {available.length === 0 && <p className="text-muted">{t("book.nobody")}</p>}
             {available.map((e) => (
               <button
                 key={e.id}
@@ -167,16 +165,16 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
                   go(3);
                   loadDay(day ?? firstOpenDay(hours, config.max_advance_days), serviceId, e.id);
                 }}
-                className={`flex w-full items-center gap-4 rounded border p-4 text-left transition-colors ${e.id === employeeId ? "border-accent bg-soft" : "border-line bg-card hover:border-fg"}`}
+                className={`flex w-full items-center gap-4 rounded border p-4 text-start transition-colors ${e.id === employeeId ? "border-accent bg-soft" : "border-line bg-card hover:border-fg"}`}
               >
                 <span className="flex size-14 items-center justify-center rounded-full bg-accent text-xl font-semibold text-on-accent" aria-hidden="true">
                   {e.name.charAt(0)}
                 </span>
                 <span className="flex-1">
                   <span className="block text-lg font-semibold">{e.name}</span>
-                  <span className="block text-sm text-muted">Peluquero</span>
+                  <span className="block text-sm text-muted">{t("book.barber")}</span>
                 </span>
-                <span className="text-sm font-semibold text-accent">{e.id === employeeId ? "Continuar" : "Elegir"}</span>
+                <span className="text-sm font-semibold text-accent">{e.id === employeeId ? t("book.continue") : t("book.choose")}</span>
               </button>
             ))}
           </div>
@@ -200,48 +198,48 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
-              if (formError) setError(formError);
+              if (formError) setError(`form:${formError}`);
               else go(5);
             }}
             noValidate
             id="datos"
           >
             <div className="space-y-1.5">
-              <label htmlFor="firstName" className={label}>Nombre</label>
+              <label htmlFor="firstName" className={label}>{t("book.name")}</label>
               <input id="firstName" autoComplete="name" required maxLength={60} className={input} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="phone" className={label}>Teléfono</label>
+              <label htmlFor="phone" className={label}>{t("book.phone")}</label>
               <input id="phone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="600 123 456" className={input} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="notes" className={label}>Observaciones <span className="font-normal text-muted">(opcional)</span></label>
+              <label htmlFor="notes" className={label}>{t("book.notes")} <span className="font-normal text-muted">{t("book.optional")}</span></label>
               <textarea id="notes" rows={3} maxLength={500} className={`${input} py-3`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
             </div>
             <label className="flex items-start gap-3 text-sm text-muted">
               <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-accent" checked={form.privacy} onChange={(e) => setForm({ ...form, privacy: e.target.checked })} />
               <span>
-                He leído y acepto la{" "}
-                <Link href="/privacidad" target="_blank" className="font-semibold text-fg underline underline-offset-4">política de privacidad</Link>. Usaremos tus datos para gestionar tu cita.
+                {t("book.privacy_a")}{" "}
+                <Link href="/privacidad" target="_blank" className="font-semibold text-fg underline underline-offset-4">{t("book.privacy_b")}</Link>. {t("book.privacy_c")}
               </span>
             </label>
             <label className="flex items-start gap-3 text-sm text-muted">
               <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-accent" checked={form.marketing} onChange={(e) => setForm({ ...form, marketing: e.target.checked })} />
-              <span>Quiero recibir avisos y promociones de la peluquería (opcional).</span>
+              <span>{t("book.marketing")}</span>
             </label>
           </form>
         )}
 
         {step === 5 && service && employee && slot && (
           <dl className="divide-y divide-line rounded border border-line bg-card px-4">
-            <Row k="Servicio" v={service.name} />
-            <Row k="Fecha" v={longDate(slot)} />
-            <Row k="Hora" v={timeOf(slot)} />
-            <Row k="Profesional" v={employee.name} />
-            <Row k="A nombre de" v={form.firstName.trim()} />
-            <Row k="Teléfono" v={form.phone} />
+            <Row k={t("book.r_service")} v={svcName(t, service)} />
+            <Row k={t("book.r_date")} v={longDate(slot)} />
+            <Row k={t("book.r_time")} v={timeOf(slot)} />
+            <Row k={t("book.r_pro")} v={employee.name} />
+            <Row k={t("book.r_name")} v={form.firstName.trim()} />
+            <Row k={t("book.phone")} v={form.phone} />
             <div className="flex items-baseline justify-between gap-4 py-3.5">
-              <dt className="text-sm text-muted">Total · se paga en el local</dt>
+              <dt className="text-sm text-muted">{t("book.r_total")}</dt>
               <dd className="text-2xl font-semibold">{euros(service.price_cents)}</dd>
             </div>
           </dl>
@@ -249,7 +247,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
 
         {error && (
           <p role="alert" className="mt-4 rounded border border-danger/40 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">
-            {error}
+            {t((error.startsWith("form:") ? error.slice(5) : error) as Key)}
           </p>
         )}
       </div>
@@ -259,10 +257,10 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
           {service && (
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate font-semibold">{service.name}</p>
+                <p className="truncate font-semibold">{svcName(t, service)}</p>
                 <p className="truncate text-sm text-muted">
-                  {slot ? `${longDate(slot)} · ${timeOf(slot)}` : "Elige día y hora"}
-                  {employee ? ` · con ${employee.name}` : ""}
+                  {slot ? `${longDate(slot)} · ${timeOf(slot)}` : t("book.pick_time")}
+                  {employee ? ` · ${t("book.with", { name: employee.name })}` : ""}
                 </p>
               </div>
               <p className="text-lg font-semibold">{euros(service.price_cents)}</p>
@@ -270,17 +268,17 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
           )}
           {step === 3 && (
             <button type="button" className={`${btnPrimary} w-full`} disabled={!slot} onClick={() => go(4)}>
-              Continuar
+              {t("book.continue")}
             </button>
           )}
           {step === 4 && (
             <button type="submit" form="datos" className={`${btnPrimary} w-full`}>
-              Revisar reserva
+              {t("book.review")}
             </button>
           )}
           {step === 5 && (
             <button type="button" className={`${btnPrimary} w-full`} disabled={sending} onClick={confirm}>
-              {sending ? "Reservando…" : "Confirmar reserva"}
+              {sending ? t("book.sending") : t("book.confirm")}
             </button>
           )}
         </footer>
@@ -298,7 +296,7 @@ function firstOpenDay(hours: Catalog["hours"], maxDays: number) {
   return today;
 }
 
-function DayAndTime(props: {
+export function DayAndTime(props: {
   hours: Catalog["hours"];
   maxDays: number;
   day: string | null;
@@ -309,6 +307,7 @@ function DayAndTime(props: {
   onSlot: (s: string) => void;
 }) {
   const { hours, maxDays, day, slots, slot, loading, onDay, onSlot } = props;
+  const { t } = useI18n();
   const days = useMemo(() => {
     const today = todayInMadrid();
     return Array.from({ length: maxDays + 1 }, (_, i) => {
@@ -324,16 +323,16 @@ function DayAndTime(props: {
   return (
     <div className="space-y-5">
       <div className="flex items-baseline justify-between">
-        <p className="text-base font-semibold first-letter:uppercase">{current ? current.long : "Elige un día"}</p>
+        <p className="text-base font-semibold first-letter:uppercase">{current ? current.long : t("book.pick_day")}</p>
       </div>
-      <div className="no-scrollbar -mx-5 flex snap-x gap-1.5 overflow-x-auto px-5 pb-1" role="group" aria-label="Día">
+      <div className="no-scrollbar -mx-5 flex snap-x gap-1.5 overflow-x-auto px-5 pb-1" role="group" aria-label={t("book.s3")}>
         {days.map((x) => (
           <button
             key={x.d}
             type="button"
             disabled={!x.open}
             aria-pressed={x.d === day}
-            aria-label={x.long + (x.open ? "" : ", cerrado")}
+            aria-label={x.long + (x.open ? "" : `, ${t("hours.closed")}`)}
             onClick={() => onDay(x.d)}
             className={`flex min-h-16 w-14 shrink-0 snap-start flex-col items-center justify-center gap-0.5 rounded border transition-colors ${
               x.d === day ? "border-accent bg-accent text-on-accent" : x.open ? "border-line bg-card hover:border-fg" : "border-transparent text-muted line-through"
@@ -346,19 +345,19 @@ function DayAndTime(props: {
       </div>
 
       {loading || (day && slots === null) ? (
-        <div className="grid grid-cols-4 gap-2" aria-busy="true" aria-label="Cargando horas">
+        <div className="grid grid-cols-4 gap-2" aria-busy="true" aria-label="…">
           {Array.from({ length: 8 }, (_, i) => (
             <div key={i} className="h-11 animate-pulse rounded bg-surface" />
           ))}
         </div>
       ) : !day ? (
-        <p className="rounded border border-dashed border-line p-6 text-center text-muted">Toca un día para ver las horas libres.</p>
+        <p className="rounded border border-dashed border-line p-6 text-center text-muted">{t("book.tap_day")}</p>
       ) : slots && slots.length === 0 ? (
-        <p className="rounded border border-dashed border-line p-6 text-center text-muted">No quedan horas libres este día. Prueba con otro.</p>
+        <p className="rounded border border-dashed border-line p-6 text-center text-muted">{t("book.no_slots")}</p>
       ) : (
         <>
-          <SlotGroup title="Mañana" items={morning} slot={slot} onSlot={onSlot} />
-          <SlotGroup title="Tarde" items={evening} slot={slot} onSlot={onSlot} />
+          <SlotGroup title={t("book.morning")} items={morning} slot={slot} onSlot={onSlot} />
+          <SlotGroup title={t("book.afternoon")} items={evening} slot={slot} onSlot={onSlot} />
         </>
       )}
     </div>
@@ -391,14 +390,14 @@ function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-4 py-3">
       <dt className="text-sm text-muted">{k}</dt>
-      <dd className="text-right text-sm font-semibold">{v}</dd>
+      <dd className="text-end text-sm font-semibold">{v}</dd>
     </div>
   );
 }
 
 function Arrow() {
   return (
-    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="rtl:-scale-x-100">
       <path d="M19 12H5M11 6l-6 6 6 6" />
     </svg>
   );

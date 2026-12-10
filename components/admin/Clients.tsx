@@ -6,7 +6,7 @@ import { adminError, APPT_SELECT, type Appt, STATUS_CLASS, STATUS_LABEL } from "
 import { euros, longDate, timeOf } from "@/lib/format";
 import { authClient } from "@/lib/supabase/auth";
 
-type Customer = { id: string; first_name: string; last_name: string | null; phone: string | null; email: string | null; created_at: string };
+type Customer = { id: string; first_name: string; last_name: string | null; phone: string | null; email: string | null; created_at: string; no_show_reset_at?: string | null };
 type Note = { id: string; body: string; created_at: string };
 type Reward = { id: string; name: string; visits_required: number };
 
@@ -70,15 +70,18 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [maxNoShows, setMaxNoShows] = useState(0);
 
   const load = useCallback(async () => {
-    const [cu, ap, no, lo, re] = await Promise.all([
-      db.from("customers").select("id, first_name, last_name, phone, email, created_at").eq("id", id).single(),
+    const [cu, ap, no, lo, re, st] = await Promise.all([
+      db.from("customers").select("id, first_name, last_name, phone, email, created_at, no_show_reset_at").eq("id", id).single(),
       db.from("appointments").select(APPT_SELECT).eq("customer_id", id).order("starts_at", { ascending: false }),
       db.from("customer_notes").select("id, body, created_at").eq("customer_id", id).order("created_at", { ascending: false }),
       db.from("loyalty_accounts").select("stamps").eq("customer_id", id).maybeSingle(),
       db.from("rewards").select("id, name, visits_required").eq("active", true).order("visits_required"),
+      db.from("business_settings").select("max_no_shows").eq("id", 1).single(),
     ]);
+    setMaxNoShows(st.data?.max_no_shows ?? 0);
     setC(cu.data);
     setAppts((ap.data as unknown as Appt[]) ?? []);
     setNotes(no.data ?? []);
@@ -99,6 +102,9 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   const next = [...appts].reverse().find((a) => a.starts_at > now && (a.status === "pending" || a.status === "confirmed"));
   const last = done[0];
   const span = done.length > 1 ? (new Date(done[0].starts_at).getTime() - new Date(done[done.length - 1].starts_at).getTime()) / 86400000 / (done.length - 1) : null;
+
+  const missed = appts.filter((a) => a.status === "no_show" && (!c.no_show_reset_at || a.starts_at > c.no_show_reset_at)).length;
+  const blocked = maxNoShows > 0 && missed >= maxNoShows;
 
   async function save() {
     setError(null);
@@ -121,6 +127,25 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
         <Stat k="Frecuencia" v={span ? `cada ${Math.round(span)} días` : "—"} />
         <Stat k="Sellos" v={String(stamps)} />
       </div>
+
+      {missed > 0 && (
+        <div className={`space-y-3 rounded border p-4 ${blocked ? "border-danger/50 bg-danger/5" : "border-line bg-card"}`}>
+          <p className="text-sm font-semibold">{blocked ? `Bloqueado para reservar online: ${missed} plantones.` : `${missed} ${missed === 1 ? "plantón" : "plantones"}.`}</p>
+          {blocked && (
+            <button
+              type="button"
+              className="min-h-11 w-full rounded-full border border-fg px-4 text-sm font-semibold"
+              onClick={async () => {
+                const { error } = await db.from("customers").update({ no_show_reset_at: new Date().toISOString() }).eq("id", id);
+                if (error) setError(adminError(error.message));
+                else load();
+              }}
+            >
+              Desbloquear reservas online
+            </button>
+          )}
+        </div>
+      )}
 
       {rewards.map((r) => (
         <div key={r.id} className={`${card} flex items-center justify-between gap-3 p-3`}>

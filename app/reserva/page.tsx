@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { T } from "@/components/i18n/I18n";
 import { BookingDetail } from "@/components/booking/BookingDetail";
 
 export const metadata: Metadata = { title: "Tu reserva", robots: { index: false, follow: false } };
@@ -11,7 +12,7 @@ export default function ReservaPage() {
       <Suspense fallback={<div className="h-80 animate-pulse rounded bg-surface" aria-busy="true" />}>
         <BookingDetail />
       </Suspense>
-      <Link href="/" className="text-sm font-semibold underline underline-offset-4">Volver al inicio</Link>
+      <Link href="/" className="text-sm font-semibold underline underline-offset-4"><T k="cta.back_home" /></Link>
     </main>
   );
 }
