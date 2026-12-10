@@ -122,6 +122,8 @@ export type Account = {
   first_name: string;
   last_name: string | null;
   phone: string;
+  member_since?: string;
+  stamps_per_visit?: number;
   stamps: number;
   total_visits: number;
   rewards: { name: string; description: string | null; visits_required: number }[];
