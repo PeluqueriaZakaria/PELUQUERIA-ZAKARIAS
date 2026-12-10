@@ -14,6 +14,8 @@ export function Logo3D() {
     const update = () => {
       frame = 0;
       el.style.transform = `rotateY(${(window.scrollY * 0.6) % 360}deg)`;
+      const bg = document.querySelector<HTMLElement>(".hero-bg");
+      if (bg && window.scrollY < window.innerHeight) bg.style.translate = `0 ${Math.round(window.scrollY * 0.25)}px`;
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);

@@ -13,7 +13,6 @@ import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
 import { btnPrimary, h2 } from "@/lib/ui";
 
-const TICKER = ["Degradados", "Corte a tijera", "Barba", "Diseños a navaja", "Fade niños", "Jubilados", "Abierto los 7 días"];
 const STEPS = [
   ["Elige el servicio", "Corte, barba, diseño… con el precio a la vista."],
   ["Elige día y hora", "Solo ves las horas que están libres."],
@@ -27,11 +26,11 @@ export default function Home() {
   return (
     <>
       <Header />
-      <main className="pb-16 md:pb-0">
+      <main>
         <section className="relative isolate flex min-h-[88dvh] flex-col justify-end overflow-hidden bg-ink text-white">
           <Image src={asset("/media/local.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill priority sizes="100vw" className="hero-bg -z-20 object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-accent/75 to-ink/30" aria-hidden="true" />
-          <div className="rise mx-auto w-full max-w-6xl space-y-6 px-5 pb-12 pt-28 md:pb-20">
+          <div className="rise mx-auto w-full max-w-6xl space-y-6 px-5 pb-28 pt-24 md:pb-20">
             <Logo3D />
             <OpenBadge />
             <h1 className="max-w-2xl text-[2.75rem] font-medium leading-[1.02] tracking-tight sm:text-7xl">
@@ -45,17 +44,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
-        <div className="overflow-hidden bg-accent py-3.5 text-on-accent" aria-hidden="true">
-          <div className="marquee flex w-max gap-10 whitespace-nowrap text-sm font-semibold uppercase tracking-[0.2em]">
-            {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, i) => (
-              <span key={i} className="flex items-center gap-10">
-                {t}
-                <span className="size-1.5 rounded-full bg-on-accent/60" />
-              </span>
-            ))}
-          </div>
-        </div>
 
         <section className="mx-auto max-w-6xl space-y-8 px-5 py-16 md:py-24">
           <Reveal className="flex items-end justify-between gap-4">
@@ -104,6 +92,27 @@ export default function Home() {
         </section>
 
         <Reviews />
+
+        <section className="mx-auto max-w-6xl px-5 pb-16 md:pb-24">
+          <Reveal className="grid overflow-hidden rounded-2xl bg-ink text-white md:grid-cols-2">
+            <div className="relative aspect-[16/10] md:aspect-auto">
+              <Image src={asset("/media/local.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div className="space-y-5 p-6 md:p-10">
+              <h2 className={h2}>Ven a vernos</h2>
+              <p className="text-lg text-white/80">
+                {site.street}
+                <br />
+                {site.city}
+              </p>
+              <p className="text-white/80">Abrimos todos los días, también el domingo por la mañana.</p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link href="/horario" className={btnWhite}>Horario y mapa</Link>
+                <a href={`tel:${site.phoneE164}`} className={btnGlass}>Llamar</a>
+              </div>
+            </div>
+          </Reveal>
+        </section>
 
         <section className="bg-accent text-on-accent">
           <Reveal className="mx-auto max-w-6xl px-5 py-20 text-center md:py-28">

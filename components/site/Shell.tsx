@@ -8,7 +8,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main className="pb-16 md:pb-0">{children}</main>
+      <main>{children}</main>
       <Footer />
       <MobileNav />
     </>

@@ -26,9 +26,8 @@ export function MobileNav() {
   return (
     <>
       {!path.startsWith("/horario") && (
-        <Link href="/horario" className="press fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 flex min-h-12 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-lg shadow-ink/30 md:hidden">
+        <Link href="/horario" aria-label="Horario y ubicación" className="press fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex size-12 items-center justify-center rounded-full bg-ink text-white shadow-lg shadow-ink/30 md:hidden">
           <Icon d={ICONS.pin} />
-          Horario y ubicación
         </Link>
       )}
     <nav aria-label="Navegación" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

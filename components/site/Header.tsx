@@ -1,11 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Ticker } from "@/components/site/Ticker";
 import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
 
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+      <Ticker />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link href="/" aria-label={`${site.name}, inicio`} className="flex items-center">
           <Image src={asset("/media/logo.png")} alt="" width={1000} height={699} className="h-12 w-auto" />

@@ -1,13 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
+import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-card">
+    <footer className="bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-3">
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em]">{site.short}</p>
-          <p className="text-sm text-muted">{site.street}<br />{site.city}</p>
+          <Image src={asset("/media/logo.png")} alt="Barber Shop Zakaria" width={1000} height={699} className="h-20 w-auto" />
+          <p className="text-sm text-white/70">{site.street}<br />{site.city}</p>
         </div>
         <div className="space-y-2 text-sm">
           <p className="font-semibold">Contacto</p>
@@ -22,7 +24,7 @@ export function Footer() {
           <p><Link className="underline underline-offset-4" href="/cookies">Cookies</Link></p>
         </div>
       </div>
-      <p className="border-t border-line px-5 py-5 text-center text-xs text-muted">© {site.name}</p>
+      <p className="border-t border-white/15 px-5 pb-24 pt-5 text-center text-xs text-white/60 md:pb-5">© {site.name}</p>
     </footer>
   );
 }
