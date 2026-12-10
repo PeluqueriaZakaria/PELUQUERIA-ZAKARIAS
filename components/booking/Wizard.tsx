@@ -114,7 +114,7 @@ export function Wizard({ catalog }: { catalog: Catalog }) {
         </div>
       </header>
 
-      <div key={step} className="rise flex-1 px-5 py-5">
+      <div key={step} className="step-in flex-1 px-5 py-5">
         {step === 1 && (
           <ul className="divide-y divide-line border-y border-line">
             {services.map((s) => (

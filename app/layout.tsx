@@ -7,10 +7,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: { default: `${site.name} · Barbería en Arganda del Rey`, template: `%s · ${site.name}` },
   description: "Peluquería y barbería en Arganda del Rey. Cortes, degradados, barba y diseño. Reserva tu cita online en menos de un minuto.",
-  openGraph: { title: site.name, locale: "es_ES", type: "website", images: [asset("/media/trabajos/corte-06.jpg")] },
+  manifest: asset("/manifest.webmanifest"),
+  icons: { icon: asset("/icons/icon-192.png"), apple: asset("/icons/apple-touch-icon.png") },
+  appleWebApp: { capable: true, title: "Zakarias", statusBarStyle: "black-translucent" },
+  openGraph: { title: site.name, locale: "es_ES", type: "website", images: [asset("/media/fachada.jpg")] },
 };
 
-export const viewport: Viewport = { themeColor: "#f1efea", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#0f1513", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

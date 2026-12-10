@@ -10,11 +10,16 @@ import { Services } from "@/components/site/Services";
 import { VideoReel } from "@/components/site/VideoReel";
 import { asset } from "@/lib/asset";
 import { site } from "@/lib/site";
-import { h2 } from "@/lib/ui";
+import { btnPrimary, h2 } from "@/lib/ui";
 
 const TICKER = ["Degradados", "Corte a tijera", "Barba", "Diseños a navaja", "Fade niños", "Jubilados", "Abierto los 7 días"];
+const STEPS = [
+  ["Elige el servicio", "Corte, barba, diseño… con el precio a la vista."],
+  ["Elige día y hora", "Solo ves las horas que están libres."],
+  ["Pon tu nombre y tu teléfono", "Sin cuenta ni contraseña. Listo."],
+] as const;
 const eyebrowLight = "text-xs font-medium uppercase tracking-[0.18em] text-muted";
-const btnWhite = "inline-flex min-h-14 items-center justify-center rounded-full bg-white px-8 text-base font-bold text-ink transition-transform hover:scale-[1.03] active:scale-[0.98]";
+const btnWhite = "press inline-flex min-h-14 items-center justify-center rounded-full bg-white px-8 text-base font-bold text-ink transition-transform hover:scale-[1.03]";
 const btnGlass = "inline-flex min-h-14 items-center justify-center rounded-full border border-white/50 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur transition-colors hover:bg-white/20";
 
 export default function Home() {
@@ -29,9 +34,8 @@ export default function Home() {
             <Logo3D />
             <OpenBadge />
             <h1 className="max-w-2xl text-[2.75rem] font-medium leading-[1.02] tracking-tight sm:text-7xl">
-              Buen corte,
-              <br />
-              sin esperas.
+              <span className="line"><span>Buen corte,</span></span>
+              <span className="line"><span style={{ animationDelay: "120ms" }}>sin esperas.</span></span>
             </h1>
             <p className="max-w-md text-lg text-white/80">Elige servicio, día y hora. Reservas en menos de un minuto.</p>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -74,9 +78,33 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="border-y border-line bg-card">
+          <div className="mx-auto max-w-6xl space-y-8 px-5 py-16 md:py-24">
+            <Reveal>
+              <h2 className={h2}>Tu cita en tres toques</h2>
+            </Reveal>
+            <ol className="grid gap-3 md:grid-cols-3">
+              {STEPS.map(([title, text], i) => (
+                <li key={title}>
+                  <Reveal delay={i * 120} className="flex h-full gap-4 rounded-xl bg-bg p-5">
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-on-accent">{i + 1}</span>
+                    <span>
+                      <span className="block text-lg font-semibold">{title}</span>
+                      <span className="text-muted">{text}</span>
+                    </span>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+            <Reveal>
+              <Link href="/reservar" className={`${btnPrimary} w-full md:w-auto`}>Empezar a reservar</Link>
+            </Reveal>
+          </div>
+        </section>
+
         <section className="bg-accent text-on-accent">
           <Reveal className="mx-auto max-w-6xl px-5 py-20 text-center md:py-28">
-            <h2 className="mx-auto max-w-xl text-5xl font-medium tracking-tight sm:text-6xl">¿Te apuntamos?</h2>
+            <h2 className="mx-auto max-w-xl text-4xl font-medium tracking-tight sm:text-6xl">¿Te apuntamos?</h2>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/reservar" className={btnWhite}>Reservar cita</Link>
               <Link href="/mis-citas" className={btnGlass}>Ver mis citas</Link>

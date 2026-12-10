@@ -55,6 +55,73 @@ body {
   animation: rise 0.35s ease-out both;
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-in {
+  animation: page-in 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.step-in {
+  animation: step-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes line-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+.line {
+  display: block;
+  overflow: hidden;
+}
+.line > span {
+  display: block;
+  animation: line-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.nudge {
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+.press {
+  transition: transform 0.15s ease;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
 .reveal {
   opacity: 0;
   transform: translateY(18px);
@@ -167,6 +234,10 @@ body {
     transition: none;
   }
   .marquee,
+  .page-in,
+  .step-in,
+  .line > span,
+  .nudge,
   .logo-3d,
   .live-dot,
   .hero-bg,

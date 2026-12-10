@@ -1,0 +1,18 @@
+{
+  "id": "./admin/",
+  "name": "Zakarias · Panel",
+  "short_name": "Panel Zakarias",
+  "description": "Agenda, clientes y caja de Peluquería Zakarias.",
+  "lang": "es",
+  "start_url": "./admin/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1efea",
+  "theme_color": "#1f4d45",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Push } from "@/components/admin/Push";
 import { btnLine, btnMain, btnRed, card, ErrorNote, Field, inputCls } from "@/components/admin/ui";
 import { adminError } from "@/lib/admin/types";
 import { hhmm, longDate } from "@/lib/format";
@@ -74,6 +75,8 @@ export function Settings({ email, onSignOut }: { email: string; onSignOut: () =>
         {ok && <p className="rounded bg-soft px-3 py-2 text-sm font-medium text-accent">{ok}</p>}
         <ErrorNote>{error}</ErrorNote>
       </div>
+
+      <Push />
 
       <section className={`${card} space-y-3 p-3`}>
         <h2 className="text-lg font-semibold">Reservas online</h2>
