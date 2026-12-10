@@ -28,7 +28,7 @@ export default function Home() {
       <Header />
       <main className="pb-16 md:pb-0">
         <section className="relative isolate flex min-h-[88dvh] flex-col justify-end overflow-hidden bg-ink text-white">
-          <Image src={asset("/media/fachada.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill priority sizes="100vw" className="hero-bg -z-20 object-cover" />
+          <Image src={asset("/media/local.jpg")} alt="Fachada de la peluquería en la calle Virgen del Pilar" fill priority sizes="100vw" className="hero-bg -z-20 object-cover" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-accent/75 to-ink/30" aria-hidden="true" />
           <div className="rise mx-auto w-full max-w-6xl space-y-6 px-5 pb-12 pt-28 md:pb-20">
             <Logo3D />
