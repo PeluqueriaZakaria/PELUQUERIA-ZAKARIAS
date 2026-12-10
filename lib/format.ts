@@ -1,7 +1,7 @@
 import { site } from "@/lib/site";
 
 const tz = site.timezone;
-const LOCALES: Record<string, string> = { es: "es-ES", ro: "ro-RO", ar: "ar-u-nu-latn" };
+const LOCALES: Record<string, string> = { es: "es-ES", en: "en-GB", ro: "ro-RO", ar: "ar-u-nu-latn" };
 let locale = LOCALES.es;
 
 export function setLocale(lang: string) {

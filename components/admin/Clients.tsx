@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { btnLine, btnMain, card, Empty, ErrorNote, Field, inputCls } from "@/components/admin/ui";
+import { btnLine, btnMain, btnRed, card, Empty, ErrorNote, Field, inputCls } from "@/components/admin/ui";
 import { adminError, APPT_SELECT, type Appt, STATUS_CLASS, STATUS_LABEL } from "@/lib/admin/types";
 import { euros, longDate, timeOf } from "@/lib/format";
 import { authClient } from "@/lib/supabase/auth";
@@ -71,6 +71,8 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [maxNoShows, setMaxNoShows] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     const [cu, ap, no, lo, re, st] = await Promise.all([
@@ -215,6 +217,35 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
             <span className={`rounded px-2 py-1 text-xs font-semibold ${STATUS_CLASS[a.status]}`}>{STATUS_LABEL[a.status]}</span>
           </div>
         ))}
+      </section>
+
+      <section className="space-y-2 border-t border-line pt-4">
+        {confirmDelete ? (
+          <div className="space-y-3 rounded border border-danger/50 bg-danger/5 p-4">
+            <p className="text-sm font-semibold">¿Borrar a {c.first_name} para siempre? Se borran sus datos, sus {appts.length} citas (también las pendientes), sus notas y sus sellos. Los cobros ya registrados se quedan en Caja. No se puede deshacer.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                className="min-h-12 rounded-full bg-danger px-4 text-sm font-semibold text-bg disabled:opacity-50"
+                onClick={async () => {
+                  setDeleting(true);
+                  const { error } = await db.rpc("admin_delete_customer", { p_customer_id: id });
+                  setDeleting(false);
+                  if (error) {
+                    setError(adminError(error.message));
+                    setConfirmDelete(false);
+                  } else onBack();
+                }}
+              >
+                {deleting ? "Borrando…" : "Sí, borrar"}
+              </button>
+              <button type="button" className={btnLine} onClick={() => setConfirmDelete(false)}>No</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className={`${btnRed} w-full`} onClick={() => setConfirmDelete(true)}>Borrar cliente</button>
+        )}
       </section>
     </div>
   );
