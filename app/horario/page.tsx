@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hours } from "@/components/site/Hours";
 import { MapEmbed } from "@/components/site/MapEmbed";
+import { Reviews } from "@/components/site/Reviews";
 import { Reveal } from "@/components/site/Reveal";
 import { CtaBand, PageHead, Shell } from "@/components/site/Shell";
 import { site } from "@/lib/site";
@@ -32,13 +33,7 @@ export default function HorarioPage() {
           </div>
         </Reveal>
       </section>
-      <section className="border-t border-line bg-card">
-        <Reveal className="mx-auto max-w-3xl space-y-5 px-5 py-16 text-center">
-          <h2 className={h2}>Lo que dicen los clientes</h2>
-          <p className="text-lg text-muted">Las opiniones están en nuestra ficha de Google Maps, sin filtros. Léelas o deja la tuya después de tu corte.</p>
-          <a href={site.maps} target="_blank" rel="noopener noreferrer" className={btnGhost}>Ver opiniones en Google</a>
-        </Reveal>
-      </section>
+      <Reviews />
       <CtaBand />
     </Shell>
   );
