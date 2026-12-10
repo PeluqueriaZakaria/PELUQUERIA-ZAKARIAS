@@ -8,6 +8,8 @@ export const site = {
   whatsapp: "https://wa.me/34697926277",
   maps: "https://maps.app.goo.gl/uxkUazsmgkruBpBn9",
   timezone: "Europe/Madrid",
+  googlePlaceId: "ChIJ8-SCU-w_Qg0R1gJxOrzZNDs",
+  googleMapsKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY ?? "",
   vapidPublicKey: "BJKtge6RBJAzCSp5YOevVgXraM5X0LTPvRPNsRXKjupegLeEmgLM1-W-7oVlb7_fJa_hrA5hWpvQNiuC-cm9cno",
 } as const;
 

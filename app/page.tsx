@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Logo3D } from "@/components/site/Logo3D";
 import { MobileNav } from "@/components/site/MobileNav";
 import { OpenBadge } from "@/components/site/OpenBadge";
+import { Reviews } from "@/components/site/Reviews";
 import { Reveal } from "@/components/site/Reveal";
 import { Services } from "@/components/site/Services";
 import { VideoReel } from "@/components/site/VideoReel";
@@ -67,17 +68,6 @@ export default function Home() {
           <Services />
         </section>
 
-        <section className="overflow-hidden bg-ink py-16 text-white md:py-24">
-          <div className="mx-auto max-w-6xl space-y-8 px-5">
-            <Reveal className="space-y-2">
-              <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">En vídeo</p>
-              <h2 className={h2}>Recién salidos del sillón</h2>
-            </Reveal>
-            <VideoReel />
-            <Link href="/trabajos" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-semibold hover:bg-white/10">Ver todos los trabajos</Link>
-          </div>
-        </section>
-
         <section className="border-y border-line bg-card">
           <div className="mx-auto max-w-6xl space-y-8 px-5 py-16 md:py-24">
             <Reveal>
@@ -101,6 +91,19 @@ export default function Home() {
             </Reveal>
           </div>
         </section>
+
+        <section className="overflow-hidden bg-ink py-16 text-white md:py-24">
+          <div className="mx-auto max-w-6xl space-y-8 px-5">
+            <Reveal className="space-y-2">
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/60">En vídeo</p>
+              <h2 className={h2}>Recién salidos del sillón</h2>
+            </Reveal>
+            <VideoReel />
+            <Link href="/trabajos" className="inline-flex min-h-12 items-center rounded-full border border-white/50 px-6 text-sm font-semibold hover:bg-white/10">Ver todos los trabajos</Link>
+          </div>
+        </section>
+
+        <Reviews />
 
         <section className="bg-accent text-on-accent">
           <Reveal className="mx-auto max-w-6xl px-5 py-20 text-center md:py-28">
