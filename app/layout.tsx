@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   manifest: asset("/manifest.webmanifest"),
   icons: { icon: asset("/icons/icon-192.png"), apple: asset("/icons/apple-touch-icon.png") },
   appleWebApp: { capable: true, title: "Zakarias", statusBarStyle: "black-translucent" },
-  openGraph: { title: site.name, locale: "es_ES", type: "website", images: [asset("/media/local.jpg")] },
+  openGraph: { title: site.name, locale: "es_ES", type: "website", images: [{ url: asset("/media/compartir.jpg"), width: 1200, height: 630, alt: "Barber Shop Zakaria" }], siteName: site.name, description: "Reserva tu cita en menos de un minuto." },
+  twitter: { card: "summary_large_image", images: [asset("/media/compartir.jpg")] },
 };
 
 export const viewport: Viewport = { themeColor: "#0f1513", width: "device-width", initialScale: 1, viewportFit: "cover" };
